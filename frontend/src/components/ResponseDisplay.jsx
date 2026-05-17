@@ -1,174 +1,125 @@
-import { useState } from 'react'
+import React from 'react'
 
-function getValueType(value) {
-  if (Array.isArray(value)) return 'array'
-  if (value === null) return 'null'
-  return typeof value
-}
-
-function ArrayValue({ items }) {
+function SectionTitle({ children }) {
   return (
-    <ul className="space-y-2 mt-2">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-3 group">
-          <span className="font-mono text-xs text-amber-400/50 mt-0.5 shrink-0 group-hover:text-amber-400 transition-colors">
-            {String(i + 1).padStart(2, '0')}.
-          </span>
-          <span className="font-mono text-xs text-chalk-200 leading-relaxed">
-            {typeof item === 'object' ? JSON.stringify(item, null, 2) : String(item)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function NestedObject({ obj, depth = 0 }) {
-  return (
-    <div className={`space-y-4 ${depth > 0 ? 'pl-4 border-l border-obsidian-500 mt-2' : ''}`}>
-      {Object.entries(obj).map(([key, value]) => {
-        const type = getValueType(value)
-        return (
-          <div key={key}>
-            <span className="response-key block mb-1 capitalize">
-              {key.replace(/_/g, ' ')}
-            </span>
-            {type === 'array' ? (
-              <ArrayValue items={value} />
-            ) : type === 'object' ? (
-              <NestedObject obj={value} depth={depth + 1} />
-            ) : (
-              <p className="response-value">{String(value)}</p>
-            )}
-          </div>
-        )
-      })}
-    </div>
+    <h2 className="text-lg font-semibold text-white mb-3 border-b border-white/10 pb-2">
+      {children}
+    </h2>
   )
 }
 
 export default function ResponseDisplay({ data }) {
-  const [view, setView] = useState('parsed') // 'parsed' | 'raw'
-  const [copied, setCopied] = useState(false)
+  if (!data) {
+    return (
+      <div className="h-full flex items-center justify-center text-center p-10 min-h-[650px]">
+        <div>
+          <h2 className="text-5xl font-bold text-white mb-5 leading-tight">
+            AI Generated Resume Intelligence
+          </h2>
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(JSON.stringify(data, null, 2))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+          <p className="text-gray-400 max-w-md leading-7">
+            Your ATS optimized career objective, technical skills,
+            and structured resume intelligence will appear here.
+          </p>
+        </div>
+      </div>
+    )
   }
 
-  const isObject = typeof data === 'object' && data !== null && !Array.isArray(data)
-  const sections = isObject ? Object.entries(data) : null
-
   return (
-    <div className="mt-12 animate-slide-up">
-      {/* Response Header */}
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
-            Extraction Complete
-          </span>
+    <div className="min-h-[650px] p-8 overflow-y-auto">
+      <div className="space-y-10">
+
+        {/* Career Objective */}
+        <div>
+          <SectionTitle>Career Objective</SectionTitle>
+
+          <p className="text-gray-300 leading-8">
+            {data.career_objective || 'No career objective generated'}
+          </p>
         </div>
-        <div className="flex items-center gap-1">
-          {['parsed', 'raw'].map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setView(mode)}
-              className={`font-mono text-xs px-3 py-1.5 uppercase tracking-wider transition-all duration-200 ${
-                view === mode
-                  ? 'bg-amber-400 text-obsidian-950'
-                  : 'text-chalk-600 hover:text-chalk-400 border border-obsidian-500'
-              }`}
-            >
-              {mode}
-            </button>
-          ))}
+
+        {/* Technical Skills */}
+        <div>
+          <SectionTitle>Technical Skills</SectionTitle>
+
+          {Array.isArray(data.technical_skills) ? (
+            <ul className="list-disc list-inside text-gray-300 space-y-2 leading-7">
+              {data.technical_skills.map((skill, index) => (
+                <li key={index}>{skill}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-gray-400">
+              No technical skills generated
+            </p>
+          )}
         </div>
-      </div>
 
-      <div className="h-px bg-amber-400/30 mb-0" />
+        {/* Projects */}
+        <div>
+          <SectionTitle>Projects</SectionTitle>
 
-      {/* Content Area */}
-      <div className="border border-obsidian-500 border-t-0 bg-obsidian-900 relative overflow-hidden">
-        {/* Scan line effect */}
-        <div className="absolute inset-x-0 h-8 bg-gradient-to-b from-amber-400/3 to-transparent pointer-events-none animate-scan" />
+          <div className="space-y-5">
+            {Array.isArray(data.projects) ? (
+              data.projects.map((project, index) => (
+                <div
+                  key={index}
+                  className="bg-white/5 border border-white/10 rounded-2xl p-5"
+                >
 
-        {view === 'parsed' ? (
-          <div className="p-6 space-y-6">
-            {isObject && sections ? (
-              sections.map(([key, value]) => {
-                const type = getValueType(value)
-                return (
-                  <div key={key} className="group">
-                    {/* Section label */}
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-amber-400" />
-                      <span className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
-                        {key.replace(/_/g, ' ')}
-                      </span>
+                  {typeof project === 'object' ? (
+                    <div className="space-y-3 text-gray-300 leading-7">
+
+                      <p>
+                        <span className="font-semibold text-white">
+                          Project Name:
+                        </span>{' '}
+                        {project.project_name}
+                      </p>
+
+                      <p>
+                        <span className="font-semibold text-white">
+                          Optimized Summary:
+                        </span>{' '}
+                        {project.optimized_summary}
+                      </p>
+
+                      <p>
+                        <span className="font-semibold text-white">
+                          Technologies:
+                        </span>{' '}
+                        {Array.isArray(project.technologies)
+                          ? project.technologies.join(', ')
+                          : project.technologies}
+                      </p>
+
+                      <p>
+                        <span className="font-semibold text-white">
+                          Key Features:
+                        </span>{' '}
+                        {Array.isArray(project.key_features)
+                          ? project.key_features.join(', ')
+                          : project.key_features}
+                      </p>
+
                     </div>
+                  ) : (
+                    <p className="text-gray-300 leading-7">
+                      {project}
+                    </p>
+                  )}
 
-                    <div className="pl-3">
-                      {type === 'array' ? (
-                        <ArrayValue items={value} />
-                      ) : type === 'object' ? (
-                        <NestedObject obj={value} />
-                      ) : (
-                        <p className="response-value leading-relaxed">{String(value)}</p>
-                      )}
-                    </div>
-
-                    {/* Separator */}
-                    <div className="mt-6 h-px bg-obsidian-700" />
-                  </div>
-                )
-              })
+                </div>
+              ))
             ) : (
-              <p className="response-value">{JSON.stringify(data, null, 2)}</p>
+              <p className="text-gray-400">
+                No projects generated
+              </p>
             )}
           </div>
-        ) : (
-          <div className="relative">
-            <pre className="p-6 font-mono text-xs text-chalk-400 leading-relaxed overflow-x-auto whitespace-pre-wrap break-words">
-              {JSON.stringify(data, null, 2)}
-            </pre>
-          </div>
-        )}
-
-        {/* Footer bar */}
-        <div className="border-t border-obsidian-700 px-6 py-3 flex items-center justify-between">
-          <span className="font-mono text-xs text-chalk-600">
-            {Array.isArray(data)
-              ? `${data.length} items`
-              : isObject
-              ? `${Object.keys(data).length} fields extracted`
-              : '—'}
-          </span>
-          <button
-            onClick={handleCopy}
-            className="font-mono text-xs text-chalk-600 hover:text-amber-400 transition-colors duration-200 tracking-widest uppercase flex items-center gap-2"
-          >
-            {copied ? (
-              <>
-                <span className="text-amber-400">✓</span>
-                <span className="text-amber-400">Copied</span>
-              </>
-            ) : (
-              <>
-                <span>⎘</span>
-                <span>Copy JSON</span>
-              </>
-            )}
-          </button>
         </div>
-      </div>
 
-      {/* Bottom timestamp */}
-      <div className="mt-3 flex items-center gap-2 justify-end">
-        <span className="font-mono text-[10px] text-chalk-600/50 tracking-wider">
-          Extracted at {new Date().toLocaleTimeString()}
-        </span>
       </div>
     </div>
   )

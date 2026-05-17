@@ -1,25 +1,38 @@
 import { useState } from 'react'
 import ResponseDisplay from './ResponseDisplay'
 
-/* ─── constants ─────────────────────────────────────────────── */
-const EMPTY_PROJECT = { project_name: '', project_description: '', tech_stack: '' }
+const EMPTY_PROJECT = {
+  project_name: '',
+  project_description: '',
+  tech_stack: '',
+}
+
 const MIN_PROJECTS = 1
 const MAX_PROJECTS = 6
 
-/* ─── helpers ────────────────────────────────────────────────── */
 function makeProject() {
-  return { ...EMPTY_PROJECT, _id: Math.random().toString(36).slice(2) }
+  return {
+    ...EMPTY_PROJECT,
+    _id: Math.random().toString(36).slice(2),
+  }
 }
 
 function isProjectFilled(p) {
-  return p.project_name.trim() && p.project_description.trim() && p.tech_stack.trim()
+  return (
+    p.project_name.trim() &&
+    p.project_description.trim() &&
+    p.tech_stack.trim()
+  )
 }
 
 function countFilled(p) {
-  return [p.project_name, p.project_description, p.tech_stack].filter((v) => v.trim()).length
+  return [
+    p.project_name,
+    p.project_description,
+    p.tech_stack,
+  ].filter((v) => v.trim()).length
 }
 
-/* ─── LoadingDots ─────────────────────────────────────────────── */
 function LoadingDots() {
   return (
     <span className="flex gap-1 items-center">
@@ -34,129 +47,121 @@ function LoadingDots() {
   )
 }
 
-/* ─── ProjectCard ─────────────────────────────────────────────── */
-function ProjectCard({ project, index, total, focused, onFocus, onBlur, onChange, onRemove }) {
+function ProjectCard({
+  project,
+  index,
+  total,
+  focused,
+  onFocus,
+  onBlur,
+  onChange,
+  onRemove,
+}) {
   const fid = (name) => `proj_${project._id}_${name}`
+
   const filled = countFilled(project)
   const complete = filled === 3
 
   return (
-    <div className="project-card">
-      {/* Card header */}
-      <div className="project-card-header">
+    <div className="bg-white/5 border border-white/10 rounded-3xl p-6 backdrop-blur-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
-          <span className="font-mono text-xs tracking-[0.2em] text-chalk-400 uppercase">
-            Project
-          </span>
+          <h2 className="text-xl font-semibold text-white">
+            Project {index + 1}
+          </h2>
+
+          {index === 0 && (
+            <span className="text-[10px] px-2 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 uppercase">
+              Primary
+            </span>
+          )}
+
           {complete && (
-            <span className="font-mono text-[9px] text-emerald-400 border border-emerald-400/30 px-1.5 py-0.5 tracking-widest">
-              READY
-            </span>
-          )}
-          {index === 0 && !complete && (
-            <span className="font-mono text-[9px] text-amber-400/50 border border-amber-400/20 px-1.5 py-0.5 tracking-widest">
-              PRIMARY
+            <span className="text-[10px] px-2 py-1 rounded-full bg-green-500/10 border border-green-400/20 text-green-300 uppercase">
+              Ready
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* Progress dots */}
-          <div className="flex items-center gap-1">
-            {[0, 1, 2].map((dot) => (
-              <div
-                key={dot}
-                className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                  dot < filled ? 'bg-amber-400' : 'bg-obsidian-500'
-                }`}
-              />
-            ))}
-          </div>
-
-          {total > MIN_PROJECTS && (
-            <button
-              type="button"
-              onClick={() => onRemove(project._id)}
-              className="remove-btn"
-              title={`Remove project ${index + 1}`}
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        {total > MIN_PROJECTS && (
+          <button
+            type="button"
+            onClick={() => onRemove(project._id)}
+            className="text-red-400 hover:text-red-300 transition"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
-      {/* Card body */}
-      <div className="project-card-body">
-        {/* Project Name */}
+      <div className="space-y-5">
+        {/* Name */}
         <div>
-          <div className="flex items-baseline justify-between mb-2">
-            <label htmlFor={fid('name')} className="field-label">
-              Project Name
-            </label>
-          </div>
+          <label className="block text-sm text-gray-300 mb-2">
+            Project Name
+          </label>
+
           <input
-            id={fid('name')}
             type="text"
             value={project.project_name}
-            onChange={(e) => onChange(project._id, 'project_name', e.target.value)}
+            onChange={(e) =>
+              onChange(project._id, 'project_name', e.target.value)
+            }
             onFocus={() => onFocus(fid('name'))}
             onBlur={onBlur}
-            placeholder="e.g. Distributed Cache System"
-            className="field-input h-11"
-            autoComplete="off"
+            placeholder="AI Resume Analyzer"
+            className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-blue-400"
           />
-          <p className={`field-hint ${focused === fid('name') ? 'active' : ''}`}>
-            ↳ The name as it would appear on your resume
+
+          <p className="text-xs text-gray-500 mt-2">
+            The name as it would appear on your resume
           </p>
         </div>
 
         {/* Description */}
         <div>
-          <div className="flex items-baseline justify-between mb-2">
-            <label htmlFor={fid('desc')} className="field-label">
-              Description
-            </label>
-            {project.project_description.length > 0 && (
-              <span className="font-mono text-[10px] text-chalk-600/50">
-                {project.project_description.length} chars
-              </span>
-            )}
-          </div>
+          <label className="block text-sm text-gray-300 mb-2">
+            Description
+          </label>
+
           <textarea
-            id={fid('desc')}
-            rows={3}
+            rows={4}
             value={project.project_description}
-            onChange={(e) => onChange(project._id, 'project_description', e.target.value)}
+            onChange={(e) =>
+              onChange(project._id, 'project_description', e.target.value)
+            }
             onFocus={() => onFocus(fid('desc'))}
             onBlur={onBlur}
-            placeholder="Describe what the project does, its goals, and your role..."
-            className="field-input resize-none"
+            placeholder="Describe your project..."
+            className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-blue-400 resize-none"
           />
-          <p className={`field-hint ${focused === fid('desc') ? 'active' : ''}`}>
-            ↳ Mention outcomes, scale, or impact if possible
+
+          <p className="text-xs text-gray-500 mt-2">
+            Mention outcomes, scale, and impact if possible
           </p>
         </div>
 
         {/* Tech Stack */}
         <div>
-          <label htmlFor={fid('stack')} className="field-label">
+          <label className="block text-sm text-gray-300 mb-2">
             Tech Stack
           </label>
+
           <input
-            id={fid('stack')}
             type="text"
             value={project.tech_stack}
-            onChange={(e) => onChange(project._id, 'tech_stack', e.target.value)}
+            onChange={(e) =>
+              onChange(project._id, 'tech_stack', e.target.value)
+            }
             onFocus={() => onFocus(fid('stack'))}
             onBlur={onBlur}
-            placeholder="e.g. React, Node.js, PostgreSQL, Redis, Docker..."
-            className="field-input h-11"
-            autoComplete="off"
+            placeholder="React, FastAPI, Groq API..."
+            className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-blue-400"
           />
-          <p className={`field-hint ${focused === fid('stack') ? 'active' : ''}`}>
-            ↳ Comma-separated technologies, frameworks, and tools
+
+          <p className="text-xs text-gray-500 mt-2">
+            Comma-separated technologies and tools
           </p>
         </div>
       </div>
@@ -164,245 +169,214 @@ function ProjectCard({ project, index, total, focused, onFocus, onBlur, onChange
   )
 }
 
-/* ─── ResumeForm ─────────────────────────────────────────────── */
 export default function ResumeForm() {
-  const [projects, setProjects] = useState([makeProject(), makeProject(), makeProject()])
+  const [projects, setProjects] = useState([
+    makeProject(),
+  ])
+
   const [workExp, setWorkExp] = useState('')
   const [response, setResponse] = useState(null)
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [focused, setFocused] = useState(null)
 
   const handleProjectChange = (id, field, value) =>
-    setProjects((prev) => prev.map((p) => (p._id === id ? { ...p, [field]: value } : p)))
+    setProjects((prev) =>
+      prev.map((p) =>
+        p._id === id ? { ...p, [field]: value } : p
+      )
+    )
 
   const addProject = () => {
-    if (projects.length < MAX_PROJECTS) setProjects((prev) => [...prev, makeProject()])
+    if (projects.length < MAX_PROJECTS) {
+      setProjects((prev) => [...prev, makeProject()])
+    }
   }
 
   const removeProject = (id) => {
-    if (projects.length > MIN_PROJECTS) setProjects((prev) => prev.filter((p) => p._id !== id))
+    if (projects.length > MIN_PROJECTS) {
+      setProjects((prev) =>
+        prev.filter((p) => p._id !== id)
+      )
+    }
   }
 
   const handleReset = () => {
-    setProjects([makeProject(), makeProject(), makeProject()])
+    setProjects([makeProject()])
     setWorkExp('')
     setResponse(null)
     setError(null)
-    setFocused(null)
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setResponse(null)
+  e.preventDefault()
 
-    // Strip internal _id before sending
-    const payload = {
-      projects: projects.map(({ _id, ...rest }) => rest),
-      work_experience: workExp,
-    }
+  setLoading(true)
+  setError(null)
 
-    try {
-      const res = await fetch('http://localhost:8000/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) throw new Error(`Server responded with ${res.status}: ${res.statusText}`)
-      setResponse(await res.json())
-    } catch (err) {
-      setError(err.message || 'Failed to connect to the server.')
-    } finally {
-      setLoading(false)
-    }
+  const payload = {
+    projects: projects.map(({ _id, ...rest }) => rest),
+    work_experience: workExp,
   }
 
-  const incompleteCount = projects.filter((p) => !isProjectFilled(p)).length
+  try {
+    const res = await fetch('http://localhost:8000/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    })
+
+    if (!res.ok) {
+      throw new Error(`Server responded with ${res.status}`)
+    }
+
+    const data = await res.json()
+
+    console.log("BACKEND RESPONSE:", data)
+
+    // Handles both:
+    // { data: {...} }
+    // and direct {...}
+    setResponse(data.data || data)
+
+  } catch (err) {
+    console.error(err)
+    setError(err.message)
+  } finally {
+    setLoading(false)
+  }
+}
+
+  const incompleteCount = projects.filter(
+    (p) => !isProjectFilled(p)
+  ).length
+
   const allProjectsDone = incompleteCount === 0
-  const canSubmit = allProjectsDone && workExp.trim().length > 0
+
+  const canSubmit =
+    allProjectsDone &&
+    workExp.trim().length > 0
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 py-16 animate-fade-in">
+    <div className="grid lg:grid-cols-2 gap-8 items-start">
+      {/* LEFT PANEL */}
+      <div className="bg-[#081120]/80 border border-white/10 rounded-3xl p-8 backdrop-blur-sm">
+        <div className="mb-10">
+          <h1 className="text-4xl font-bold text-white mb-4">
+            Resume Intelligence Workspace
+          </h1>
 
-      {/* ── Page Header ────────────────────────────────────────── */}
-      <div className="mb-12 opacity-0 animate-slide-up" style={{ animationFillMode: 'forwards' }}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-400/40" />
-          <span className="font-mono text-xs tracking-[0.3em] text-amber-400/70 uppercase">
-            Intelligence System v1.0
-          </span>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-400/40" />
+          <p className="text-gray-400 leading-7">
+            Enter your projects and work experience.
+            The AI engine will generate ATS-optimized
+            resume intelligence.
+          </p>
         </div>
-        <h1 className="font-display text-4xl sm:text-5xl font-black text-chalk-100 leading-[1.1] mb-4">
-          Resume{' '}
-          <span className="text-gradient italic">Intelligence</span>
-          <br />
-          Extraction
-        </h1>
-        <p className="font-body text-chalk-400 text-sm leading-relaxed max-w-md">
-          Submit your projects and experience details. The AI engine will parse, structure, and
-          generate optimized resume content aligned with industry standards.
-        </p>
-      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-
-        {/* ── Projects header row ─────────────────────────────── */}
-        <div
-          className="opacity-0 animate-slide-up"
-          style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <div className="w-1 h-5 bg-amber-400 shrink-0" />
-              <span className="font-mono text-xs tracking-[0.22em] text-amber-400 uppercase">
-                Projects
-              </span>
-              <span className="font-mono text-[10px] text-chalk-600 border border-obsidian-500 px-2 py-0.5 leading-none">
-                {projects.length}&thinsp;/&thinsp;{MAX_PROJECTS}
-              </span>
-            </div>
-
-            {projects.length < MAX_PROJECTS && (
-              <button type="button" onClick={addProject} className="add-project-btn">
-                <span className="text-sm leading-none">＋</span>
-                <span>Add Project</span>
-              </button>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Projects */}
+          <div className="space-y-6">
+            {projects.map((project, i) => (
+              <ProjectCard
+                key={project._id}
+                project={project}
+                index={i}
+                total={projects.length}
+                focused={focused}
+                onFocus={setFocused}
+                onBlur={() => setFocused(null)}
+                onChange={handleProjectChange}
+                onRemove={removeProject}
+              />
+            ))}
           </div>
-          <div className="h-px bg-obsidian-700" />
-        </div>
 
-        {/* ── Project Cards ───────────────────────────────────── */}
-        <div className="space-y-4">
-          {projects.map((project, i) => (
-            <ProjectCard
-              key={project._id}
-              project={project}
-              index={i}
-              total={projects.length}
-              focused={focused}
-              onFocus={setFocused}
-              onBlur={() => setFocused(null)}
-              onChange={handleProjectChange}
-              onRemove={removeProject}
-            />
-          ))}
-        </div>
+          {/* Add Button */}
+          {projects.length < MAX_PROJECTS && (
+            <button
+              type="button"
+              onClick={addProject}
+              className="px-5 py-2 rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 transition"
+            >
+              + Add Project
+            </button>
+          )}
 
-        {/* ── Add project dashed button ───────────────────────── */}
-        {projects.length < MAX_PROJECTS && (
-          <button type="button" onClick={addProject} className="add-project-dashed">
-            <span className="text-amber-400/60 text-base leading-none">＋</span>
-            <span>Add another project</span>
-            <span className="font-mono text-[10px] text-chalk-600/50 ml-auto">
-              {MAX_PROJECTS - projects.length} slot{MAX_PROJECTS - projects.length !== 1 ? 's' : ''} left
-            </span>
-          </button>
-        )}
+          {/* Work Experience */}
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-6">
+            <h2 className="text-2xl font-semibold text-white mb-6">
+              Work Experience
+            </h2>
 
-        {/* ── Experience section divider ──────────────────────── */}
-        <div className="flex items-center gap-4 pt-3">
-          <div className="h-px flex-1 bg-obsidian-700" />
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-4 bg-chalk-600/40 shrink-0" />
-            <span className="font-mono text-[10px] text-chalk-600 tracking-[0.22em] uppercase">
-              Experience
-            </span>
-          </div>
-          <div className="h-px flex-1 bg-obsidian-700" />
-        </div>
-
-        {/* ── Work Experience field ───────────────────────────── */}
-        <div
-          className="opacity-0 animate-slide-up"
-          style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}
-        >
-          <div className="flex items-baseline justify-between mb-2">
-            <label htmlFor="work_experience" className="field-label">
+            <label className="block text-sm text-gray-300 mb-2">
               Internship / Work Experience
             </label>
-            <span className="font-mono text-[10px] text-obsidian-500/60">required</span>
+
+            <textarea
+              rows={5}
+              value={workExp}
+              onChange={(e) => setWorkExp(e.target.value)}
+              placeholder="Describe your work experience..."
+              className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-blue-400 resize-none"
+            />
+
+            <p className="text-xs text-gray-500 mt-2">
+              Include company, role, achievements,
+              and responsibilities
+            </p>
           </div>
-          <textarea
-            id="work_experience"
-            rows={4}
-            value={workExp}
-            onChange={(e) => setWorkExp(e.target.value)}
-            onFocus={() => setFocused('work_exp')}
-            onBlur={() => setFocused(null)}
-            placeholder="Company name, role, duration, and key responsibilities..."
-            className="field-input resize-none"
-          />
-          <p className={`field-hint ${focused === 'work_exp' ? 'active' : ''}`}>
-            ↳ Include company, title, and 2–3 key contributions or achievements
-          </p>
-        </div>
 
-        {/* ── Final divider ───────────────────────────────────── */}
-        <div className="flex items-center gap-4 pt-2">
-          <div className="h-px flex-1 bg-obsidian-500" />
-          <span className="font-mono text-[10px] text-chalk-600 tracking-widest uppercase">
-            ready to extract
-          </span>
-          <div className="h-px flex-1 bg-obsidian-500" />
-        </div>
+          {/* Buttons */}
+          <div className="flex items-center justify-center gap-4 pt-2">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition"
+            >
+              Clear All
+            </button>
 
-        {/* ── Submit row ──────────────────────────────────────── */}
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="font-mono text-xs text-chalk-600 hover:text-chalk-400 tracking-widest uppercase transition-colors duration-200 underline underline-offset-4"
-          >
-            Clear All
-          </button>
+            <button
+              type="submit"
+              disabled={loading || !canSubmit}
+              className="px-8 py-3 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-semibold hover:opacity-90 transition disabled:opacity-50"
+            >
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <LoadingDots />
+                  Extracting...
+                </span>
+              ) : (
+                'Run Extraction'
+              )}
+            </button>
+          </div>
 
-          <button type="submit" disabled={loading || !canSubmit} className="submit-btn">
-            {loading ? (
-              <span className="flex items-center gap-3">
-                <LoadingDots />
-                <span>Extracting...</span>
-              </span>
-            ) : (
-              <span>Run Extraction →</span>
-            )}
-          </button>
-        </div>
+          {!canSubmit && (
+            <p className="text-xs text-gray-500 text-center">
+              Complete all project fields and work
+              experience to continue
+            </p>
+          )}
 
-        {/* ── Inline validation nudge ─────────────────────────── */}
-        {!canSubmit && (
-          <p className="font-mono text-[10px] text-chalk-600/70 text-right tracking-wide">
-            {incompleteCount > 0
-              ? `${incompleteCount} project${incompleteCount > 1 ? 's' : ''} still incomplete`
-              : 'Add work experience to continue'}
-          </p>
-        )}
-      </form>
-
-      {/* ── Error state ─────────────────────────────────────────── */}
-      {error && (
-        <div className="mt-10 border border-red-900/60 bg-red-950/20 p-4 animate-slide-up">
-          <div className="flex items-start gap-3">
-            <span className="font-mono text-xs text-red-400 mt-0.5 shrink-0">ERR</span>
-            <div>
-              <p className="font-mono text-xs text-red-400 tracking-wide uppercase mb-1">
-                Connection Failed
-              </p>
-              <p className="font-mono text-xs text-red-300/70 leading-relaxed">{error}</p>
-              <p className="font-mono text-xs text-red-400/50 mt-2">
-                Make sure your backend is running at{' '}
-                <code className="text-red-300/60">localhost:8000</code>
-              </p>
+          {/* Error */}
+          {error && (
+            <div className="bg-red-500/10 border border-red-400/20 rounded-2xl p-4 text-red-300">
+              {error}
             </div>
-          </div>
-        </div>
-      )}
+          )}
+        </form>
+      </div>
 
-      {/* ── Response ────────────────────────────────────────────── */}
-      {response && <ResponseDisplay data={response} />}
+      {/* RIGHT PANEL */}
+      <div className="sticky top-24">
+        <div className="bg-[#081120]/80 border border-white/10 rounded-3xl p-8 min-h-[750px] backdrop-blur-sm">
+          <ResponseDisplay data={response} />
+        </div>
+      </div>
     </div>
   )
 }
